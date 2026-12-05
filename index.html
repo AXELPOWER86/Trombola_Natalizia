@@ -132,10 +132,36 @@ let drawn=[], busy=false, ballW=0;
 try{drawn=JSON.parse(localStorage.getItem(KEY))||[]}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(drawn))}catch(e){}};
 
+/* Audio su smartphone/tablet (iPhone, iPad, Android): Safari ignora audio.volume e blocca il secondo audio,
+   quindi lì uso Web Audio (GainNode). Su PC resta l'audio normale. Se il file non si carica (es. pagina aperta da file://) torna all'audio normale. */
+const MOBILE=/iPhone|iPad|iPod|Android/.test(navigator.userAgent)||(navigator.platform==="MacIntel"&&navigator.maxTouchPoints>1);
+let actx=null;
+if(MOBILE){try{const AC=window.AudioContext||window.webkitAudioContext;actx=new AC();try{navigator.audioSession.type="playback"}catch(e){}}catch(e){actx=null}}
+class WAPlayer{
+  constructor(url){this.loop=false;this._v=1;this._m=false;this._r=1;this._off=0;this._o0=0;this._t0=0;this.buf=null;this.src=null;this.want=false;this.el=null;
+    this.gain=actx.createGain();this.gain.connect(actx.destination);
+    this.ready=fetch(url).then(r=>{if(!r.ok)throw 0;return r.arrayBuffer()})
+      .then(ab=>new Promise((ok,ko)=>actx.decodeAudioData(ab,ok,ko)))
+      .then(b=>{this.buf=b;if(this.want)this._go()})
+      .catch(()=>{this.el=new Audio(url);this._sync();if(this.want)this.el.play().catch(()=>{})})}
+  _sync(){this.gain.gain.value=this._m?0:this._v;if(this.el){this.el.volume=this._v;this.el.muted=this._m;this.el.playbackRate=this._r;this.el.loop=this.loop}}
+  set volume(v){this._v=v;this._sync()} get volume(){return this._v}
+  set muted(m){this._m=m;this._sync()} get muted(){return this._m}
+  set playbackRate(r){this._r=r;if(this.src)this.src.playbackRate.value=r;if(this.el)this.el.playbackRate=r} get playbackRate(){return this._r}
+  set currentTime(t){this._off=t;if(this.el){try{this.el.currentTime=t}catch(e){}}}
+  _go(){this._stopSrc();const s=actx.createBufferSource();s.buffer=this.buf;s.loop=this.loop;s.playbackRate.value=this._r;s.connect(this.gain);
+    this._t0=actx.currentTime;this._o0=this._off||0;s.start(0,this._o0);this.src=s}
+  _stopSrc(){if(this.src){try{this.src.stop()}catch(e){}this.src=null}}
+  play(){this.want=true;const r=actx.state==="running"?Promise.resolve():actx.resume();
+    if(this.el)return this.el.play();if(this.buf)this._go();return r}
+  pause(){this.want=false;if(this.src&&this.buf){this._off=(this._o0+(actx.currentTime-this._t0)*this._r)%this.buf.duration}this._stopSrc();if(this.el)this.el.pause()}
+}
+const newPlayer=u=>actx?new WAPlayer(u):new Audio(u);
+
 /* suono scorrimento: metti scorrimento.mp3 nella stessa cartella di index.html */
 const SUONO="scorrimento.mp3", AUTOCLOSE=15000; /* chiusura automatica popup: 15 s */
 let autoT=null;
-const snd=new Audio(SUONO);snd.loop=true;snd.preload="auto";
+const snd=newPlayer(SUONO);snd.loop=true;snd.preload="auto";
 let raf=0;
 const sndStart=()=>{try{snd.preservesPitch=false;snd.playbackRate=1;snd.currentTime=0;const p=snd.play();if(p&&p.catch)p.catch(()=>{})}catch(e){}};
 const sndStop=()=>{cancelAnimationFrame(raf);try{snd.pause();snd.currentTime=0;snd.playbackRate=1}catch(e){}};
@@ -250,15 +276,15 @@ document.addEventListener("pointerdown",e=>{if(!e.target.closest(".cell"))hideTi
 const SCORRIMENTO_VOLUME=1, MUSICA_RATIO=0.4; /* la musica è sempre al 40% del volume del suono di scorrimento */
 const MUSICA="sottofondo.mp3", MUSICA_VOLUME=SCORRIMENTO_VOLUME*MUSICA_RATIO;
 snd.volume=SCORRIMENTO_VOLUME;
-const mus=new Audio(MUSICA);mus.loop=true;mus.volume=MUSICA_VOLUME;mus.preload="auto";
+const mus=newPlayer(MUSICA);mus.loop=true;mus.volume=MUSICA_VOLUME;mus.preload="auto";
 let musOn=true;try{musOn=localStorage.getItem("tromb_mus")!=="off"}catch(e){}
 function musUI(){const b=$("mus");b.textContent=musOn?"🎵":"🔇";b.classList.toggle("off",!musOn);b.title=musOn?"Musica attiva: tocca per toglierla":"Musica spenta: tocca per attivarla"}
 function musPlay(){try{const p=mus.play();if(p&&p.catch)p.catch(()=>{});return p}catch(e){}}
 $("mus").onclick=()=>{musOn=!musOn;try{localStorage.setItem("tromb_mus",musOn?"on":"off")}catch(e){}
   if(musOn)musPlay();else mus.pause();musUI()};
 /* i browser permettono l'audio solo dopo il primo tocco/tasto: la musica parte lì */
-const musEv=["pointerup","click","keydown"];
-const musUnlock=()=>{if(!musOn)return;const p=musPlay();if(p&&p.then)p.then(()=>musEv.forEach(ev=>document.removeEventListener(ev,musUnlock))).catch(()=>{})};
+const musEv=["pointerup","click","keydown","touchend"];
+const musUnlock=()=>{if(actx&&actx.state!=="running")actx.resume();if(!musOn)return;const p=musPlay();if(p&&p.then)p.then(()=>musEv.forEach(ev=>document.removeEventListener(ev,musUnlock))).catch(()=>{})};
 musEv.forEach(ev=>document.addEventListener(ev,musUnlock));
 musUI();
 
