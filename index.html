@@ -273,7 +273,7 @@ board.addEventListener("click",e=>{const c=e.target.closest(".cell");if(c)showTi
 document.addEventListener("pointerdown",e=>{if(!e.target.closest(".cell"))hideTip()});
 
 /* musica di sottofondo: metti sottofondo.mp3 nella stessa cartella di index.html */
-const SCORRIMENTO_VOLUME=1, MUSICA_RATIO=0.4; /* la musica è sempre al 40% del volume del suono di scorrimento */
+const SCORRIMENTO_VOLUME=1, MUSICA_RATIO=0.4; /* valori di partenza: scorrimento 100%, musica 40% (i due cursori sono indipendenti) */
 const MUSICA="sottofondo.mp3", MUSICA_VOLUME=SCORRIMENTO_VOLUME*MUSICA_RATIO;
 snd.volume=SCORRIMENTO_VOLUME;
 const mus=newPlayer(MUSICA);mus.loop=true;mus.volume=MUSICA_VOLUME;mus.preload="auto";
@@ -293,7 +293,7 @@ try{const v=parseInt(localStorage.getItem("tromb_fxvol"));if(v>=0&&v<=100)fxPct=
 /* cursore volume musica: compare al passaggio del mouse sul pulsante (su touch: dopo il tocco, per 4 s) */
 let musPct=Math.round(MUSICA_RATIO*100);
 try{const v=parseInt(localStorage.getItem("tromb_musvol"));if(v>=0&&v<=100)musPct=v}catch(e){}
-function applyVol(){mus.volume=SCORRIMENTO_VOLUME*(fxPct/100)*musPct/100;$("vslider").value=musPct;$("vval").textContent=musPct+"%"}
+function applyVol(){mus.volume=musPct/100;$("vslider").value=musPct;$("vval").textContent=musPct+"%"}
 let volT=null;const musbox=$("musbox");
 const showVol=()=>{musbox.classList.add("show");clearTimeout(volT);volT=setTimeout(()=>musbox.classList.remove("show"),4000)};
 $("vslider").addEventListener("input",e=>{musPct=+e.target.value;applyVol();try{localStorage.setItem("tromb_musvol",musPct)}catch(err){}if(e.isTrusted)showVol()});
@@ -303,7 +303,7 @@ applyVol();
 
 /* volume effetti (suono di scorrimento): stesso principio del cursore musica */
 function applyFx(){snd.volume=SCORRIMENTO_VOLUME*fxPct/100;snd.muted=!fxOn;$("fxslider").value=fxPct;$("fxval").textContent=fxPct+"%";
-  const b=$("fx");b.textContent=fxOn?"🔔":"🔕";b.classList.toggle("off",!fxOn);b.title=fxOn?"Effetti attivi: tocca per toglierli":"Effetti spenti: tocca per attivarli";applyVol()}
+  const b=$("fx");b.textContent=fxOn?"🔔":"🔕";b.classList.toggle("off",!fxOn);b.title=fxOn?"Effetti attivi: tocca per toglierli":"Effetti spenti: tocca per attivarli"}
 let fxT=null;const fxbox=$("fxbox");
 const showFx=()=>{fxbox.classList.add("show");clearTimeout(fxT);fxT=setTimeout(()=>fxbox.classList.remove("show"),4000)};
 $("fx").onclick=()=>{fxOn=!fxOn;try{localStorage.setItem("tromb_fx",fxOn?"on":"off")}catch(e){}applyFx()};
