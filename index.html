@@ -61,7 +61,7 @@ h1{padding:0 calc(clamp(26px,7vh,70px)*4 + 3vw);font-size:clamp(22px,5.4vh,64px)
 #cab{font-size:clamp(18px,min(4.6vh,7vw),40px);line-height:1.2;min-height:2.4em;display:flex;align-items:center;justify-content:center;margin:1vh 0 2.5vh;color:#fff;text-shadow:0 0 10px var(--viola),0 0 22px var(--viola)}
 #next{height:auto;padding:1.4vh 5vw;font-size:clamp(16px,3.6vh,34px)}
 @media (max-height:520px){#win{width:min(70vw,540px)}#body{display:flex;align-items:center;justify-content:center;gap:3vw;padding:2vh 4vw}#side{flex:1;min-width:0}#num{font-size:clamp(56px,34vh,150px)}#cab{font-size:clamp(16px,6vh,30px);margin:0 0 1.5vh;min-height:2.4em}#next{padding:1vh 4vw;font-size:clamp(14px,5vh,24px)}#bar{padding:6px 12px}}
-#logo{position:absolute;right:0;top:50%;transform:translateY(-50%);height:clamp(26px,7vh,70px);width:auto;pointer-events:none}
+#logo{position:absolute;right:0;top:50%;transform:translateY(-50%);height:clamp(26px,7vh,70px);aspect-ratio:429/120;width:auto;pointer-events:none}
 #bgtxt{position:fixed;inset:0;z-index:0;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center;pointer-events:none;font-family:"Arial Black","Helvetica Neue",Impact,sans-serif;font-weight:900;font-size:min(19vw,26vh);line-height:.82;letter-spacing:-.02em;color:#ff2a1a;white-space:nowrap}
 #bgtxt span:nth-child(1){opacity:.32}#bgtxt span:nth-child(2){opacity:.25}#bgtxt span:nth-child(3){opacity:.18}#bgtxt span:nth-child(4){opacity:.12}#bgtxt span:nth-child(5){opacity:.075}#bgtxt span:nth-child(6){opacity:.04}
 @media (orientation:portrait){h1{padding:0}#logo{position:static;transform:none;display:block;margin:0 auto 1vh;height:clamp(30px,8vw,60px)}header{padding-top:42px}#info,#tools{top:0;transform:none}#info{right:0}}
@@ -83,10 +83,10 @@ h1{padding:0 calc(clamp(26px,7vh,70px)*4 + 3vw);font-size:clamp(22px,5.4vh,64px)
 <div id="bgtxt" aria-hidden="true"><span>CHINHOT</span><span>CHINHOT</span><span>CHINHOT</span><span>CHINHOT</span><span>CHINHOT</span><span>CHINHOT</span></div>
 <div id="app">
   <header>
-    <img id="logo" alt="ChinHot" src="images\chinhot.png">
+    <img id="logo" alt="ChinHot" src="images/chinhot.png">
     <div id="tools"><button id="reset">RESET</button><div id="fxbox"><button id="fx"></button><div id="fxvol"><input id="fxslider" type="range" min="0" max="100" step="1" value="100" aria-label="Volume effetti"><span id="fxval">100%</span></div></div>
 <div id="musbox"><button id="mus"></button><div id="vol"><input id="vslider" type="range" min="0" max="100" step="1" value="40" aria-label="Volume musica"><span id="vval">40%</span></div></div></div>
-    <h1>TROMBOLA NATALIZIA</h1>
+    <h1>CHINHOT - TROMBOLA NATALIZIA</h1>
     <div id="info"></div>
   </header>
   <div id="board"></div>
@@ -249,8 +249,8 @@ class WAPlayer{
 }
 const newPlayer=u=>actx?new WAPlayer(u):new Audio(u);
 
-/* suono scorrimento: metti scorrimento.mp3 nella stessa cartella di index.html */
-const SUONO="scorrimento.mp3", AUTOCLOSE=15000; /* chiusura automatica popup: 15 s */
+/* suono scorrimento */
+const SUONO="music/scorrimento.mp3", AUTOCLOSE=15000; /* chiusura automatica popup: 15 s */
 let autoT=null;
 const snd=newPlayer(SUONO);snd.loop=true;snd.preload="auto";
 let raf=0;
@@ -363,9 +363,9 @@ board.addEventListener("pointerout",e=>{if(e.pointerType==="mouse"&&e.target.clo
 board.addEventListener("click",e=>{const c=e.target.closest(".cell");if(c)showTip(+c.textContent,c,true)});
 document.addEventListener("pointerdown",e=>{if(!e.target.closest(".cell"))hideTip()});
 
-/* musica di sottofondo: metti sottofondo.mp3 nella stessa cartella di index.html */
+/* musica di sottofondo */
 const SCORRIMENTO_VOLUME=1, MUSICA_RATIO=0.4; /* valori di partenza: scorrimento 100%, musica 40% (i due cursori sono indipendenti) */
-const MUSICA="sottofondo.mp3", MUSICA_VOLUME=SCORRIMENTO_VOLUME*MUSICA_RATIO;
+const MUSICA="music/sottofondo.mp3", MUSICA_VOLUME=SCORRIMENTO_VOLUME*MUSICA_RATIO;
 snd.volume=SCORRIMENTO_VOLUME;
 const mus=newPlayer(MUSICA);mus.loop=true;mus.volume=MUSICA_VOLUME;mus.preload="auto";
 let musOn=true;try{musOn=localStorage.getItem("tromb_mus")!=="off"}catch(e){}
