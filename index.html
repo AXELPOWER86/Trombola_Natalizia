@@ -26,6 +26,8 @@ h1{padding:0 calc(clamp(26px,7vh,70px)*4 + 3vw);font-size:clamp(22px,5.4vh,64px)
 .ball::after{content:"";position:absolute;bottom:7%;right:15%;width:32%;height:13%;border-radius:50%;background:radial-gradient(rgba(255,255,255,.45),transparent 70%);pointer-events:none}
 .ball.k0{--c1:#e8c4ff;--c2:#b44cff;--c3:#34085f}
 .ball.k1{--c1:#c6f8ff;--c2:#28d8ff;--c3:#035a78}
+.ball.pick{border-color:#fff;animation:ballglow .8s infinite alternate}
+@keyframes ballglow{from{box-shadow:inset 0 -1.1vh 1.6vh rgba(0,0,0,.55),inset 0 .5vh .9vh rgba(255,255,255,.35),0 0 8px var(--oro),0 0 14px var(--oro)}to{box-shadow:inset 0 -1.1vh 1.6vh rgba(0,0,0,.55),inset 0 .5vh .9vh rgba(255,255,255,.35),0 0 24px var(--oro),0 0 46px var(--oro),0 0 70px var(--rosso)}}
 .btn{font:inherit;font-weight:bold;letter-spacing:.1em;cursor:pointer;color:#1a0a00;border:none;border-radius:14px;background:linear-gradient(#ffe58a,var(--oro) 60%,#c98f00);box-shadow:0 0 18px var(--oro),0 0 36px rgba(255,45,77,.6);padding:0 3vw;height:100%;font-size:clamp(18px,4vh,44px)}
 .btn:disabled{filter:grayscale(.8) brightness(.6);box-shadow:none;cursor:default}
 .btn:active:not(:disabled){transform:scale(.97)}
@@ -38,10 +40,10 @@ h1{padding:0 calc(clamp(26px,7vh,70px)*4 + 3vw);font-size:clamp(22px,5.4vh,64px)
 #vval,#fxval{min-width:38px;font-size:13px;color:var(--oro);text-align:right}
 #mus,#fx{padding:0 10px;min-width:40px;font-size:18px;line-height:1}#mus.off,#fx.off{opacity:.55;border-color:#888;color:#999}
 #cf{position:fixed;inset:0;z-index:20;display:none;align-items:center;justify-content:center;background:rgba(5,2,12,.85)}#cf.on{display:flex}
-#cfBox{width:min(88vw,420px);padding:3vh 5vw;text-align:center;border:2px solid var(--rosso);border-radius:14px;background:#12081f;box-shadow:0 0 30px var(--rosso)}
+#cfBox{width:min(88vw,420px);padding:3vh 20px;text-align:center;border:2px solid var(--rosso);border-radius:14px;background:#12081f;box-shadow:0 0 30px var(--rosso)}
 #cfBox p{font-size:clamp(18px,3.6vh,28px);color:var(--oro);margin-bottom:2.5vh}
-#cfBox .row{display:flex;gap:3vw;justify-content:center}
-#cfBox button{font:inherit;font-weight:bold;letter-spacing:.08em;cursor:pointer;border-radius:12px;padding:0 5vw;min-height:44px;font-size:clamp(14px,2.8vh,22px)}
+#cfBox .row{display:flex;gap:12px}
+#cfBox button{font:inherit;font-weight:bold;letter-spacing:.08em;cursor:pointer;border-radius:12px;padding:0 8px;flex:1;min-width:0;min-height:44px;font-size:clamp(14px,2.8vh,22px)}
 #cfNo{background:none;border:2px solid var(--azzurro);color:var(--azzurro)}#cfSi{background:var(--rosso);border:2px solid var(--rosso);color:#fff}
 #overlay{position:fixed;inset:0;z-index:10;display:none;align-items:center;justify-content:center;background:rgba(5,2,12,.78);backdrop-filter:blur(3px)}
 #overlay.on{display:flex}
@@ -111,7 +113,7 @@ h1{padding:0 calc(clamp(26px,7vh,70px)*4 + 3vw);font-size:clamp(22px,5.4vh,64px)
 
 <div id="tip"><div id="ttxt" aria-hidden="true"><span>CHINHOT</span><span>CHINHOT</span><span>CHINHOT</span><span>CHINHOT</span></div><div id="tbar"><i></i><i></i><i></i><span id="tt"></span></div><div id="tbody"><div id="tnum"></div><div id="tcab"></div></div></div>
 
-<div id="cf"><div id="cfBox"><p>Azzerare tutta la partita?</p><div class="row"><button id="cfNo">ANNULLA</button><button id="cfSi">AZZERA</button></div></div></div>
+<div id="cf"><div id="cfBox"><p id="cfTxt">Azzerare tutta la partita?</p><div class="row"><button id="cfNo">ANNULLA</button><button id="cfSi">AZZERA</button></div></div></div>
 
 <script>
 /* ===== PORCALA: ===== */
@@ -290,19 +292,34 @@ const remaining=excl=>{const l=[];for(let n=1;n<=90;n++)if(!drawn.includes(n)&&n
 /* striscia a riposo: solo le palline dei numeri non ancora estratti */
 let idleMode=false;
 function centerIdle(){const l=ribbon.lastElementChild;if(!l)return;const tot=l.offsetLeft+l.offsetWidth+parseFloat(getComputedStyle(l).marginRight);ribbon.style.transform="translateX("+((wrap.clientWidth-tot)/2)+"px)"}
-function idleRibbon(){idleMode=true;ribbon.style.removeProperty("--m");ribbon.style.transition="none";ribbon.style.transform="translateX(0)";ribbon.innerHTML="";shuffle(remaining(0)).forEach(n=>ribbon.appendChild(ballEl(n)));centerIdle()}
+function idleRibbon(){idleMode=true;ribbon.style.removeProperty("--m");finEl=null;ribbon.style.transition="none";ribbon.style.transform="translateX(0)";ribbon.innerHTML="";shuffle(remaining(0)).forEach(n=>ribbon.appendChild(ballEl(n)));centerIdle()}
+let finEl=null; /* la pallina estratta */
 function buildRibbon(final){idleMode=false;
-  ribbon.style.transition="none";ribbon.style.transform="translateX(0)";ribbon.innerHTML="";
-  const BASE_TOT=70, BASE_FIN=55;
-  const others=shuffle(remaining(final)), n=others.length+1;
-  const total=Math.min(n,BASE_TOT), FINAL_IDX=n>=BASE_TOT?BASE_FIN:Math.round((total-1)*BASE_FIN/(BASE_TOT-1));
-  let k=0;
-  for(let i=0;i<total;i++)ribbon.appendChild(ballEl(i===FINAL_IDX?final:others[k++]));
-  ribbon.style.removeProperty("--m");
+  ribbon.style.transition="none";ribbon.style.transform="translateX(0)";ribbon.innerHTML="";ribbon.style.removeProperty("--m");
+  const REST=14; /* palline a destra del punto d'arresto */
+  const cyc=shuffle(remaining(0)), n=cyc.length; /* n = numeri ancora in gioco */
+  let FINAL_IDX=55, total;
+  if(n>=70){ /* tante palline: tutto come prima */
+    total=FINAL_IDX+1+REST;
+    let pool=remaining(final);
+    let seq=[];while(seq.length<total)seq=seq.concat(shuffle(pool.slice()));
+    for(let i=0;i<total;i++)ribbon.appendChild(ballEl(i===FINAL_IDX?final:seq[i]));
+  }else{ /* poche palline: la ruota gira con lo stesso ordine che si ripete; se il giro è più corto del rettangolo si allarga lo spazio tra le palline, così non si vede mai due volte lo stesso numero */
+    const f=cyc.indexOf(final);
+    const probe=ballEl(1);ribbon.appendChild(probe);
+    const pst=getComputedStyle(probe),pw=probe.offsetWidth,p0=pw+parseFloat(pst.marginLeft)+parseFloat(pst.marginRight);
+    ribbon.removeChild(probe);
+    const pitch=Math.max(p0,(wrap.clientWidth+p0)/n);
+    if(pitch>p0)ribbon.style.setProperty("--m",((pitch-pw)/2)+"px");
+    const j0=Math.ceil(55*p0/pitch); /* stessa distanza di scorrimento di prima */
+    FINAL_IDX=j0+(((f-j0)%n)+n)%n; /* la pallina estratta si ferma sulla linea rossa */
+    total=FINAL_IDX+1+REST;
+    for(let i=0;i<total;i++)ribbon.appendChild(ballEl(cyc[i%n]));
+  }
   const first=ribbon.firstElementChild, st=getComputedStyle(first);
   ballW=first.offsetWidth+parseFloat(st.marginLeft)+parseFloat(st.marginRight);
-  if(n<BASE_TOT)ribbon.style.setProperty("--m",((ballW*BASE_TOT/n-first.offsetWidth)/2)+"px");
-  const fb=ribbon.children[FINAL_IDX];return -(fb.offsetLeft+fb.offsetWidth/2-wrap.clientWidth/2);
+  ribbon.offsetWidth; // reflow
+  finEl=ribbon.children[FINAL_IDX];return -(finEl.offsetLeft+finEl.offsetWidth/2-wrap.clientWidth/2);
 }
 
 function estrai(){
@@ -325,6 +342,7 @@ function estrai(){
     $("nv").textContent=n;$("num").className="";
     $("cab").textContent=PORCALA[n]||"";
     drawn.push(n);save();paint();
+    if(finEl)finEl.classList.add("pick"); /* la pallina estratta lampeggia con alone dorato */
     busy=false;$("go").disabled=false;
     $("next").disabled=false;
     $("next").textContent=drawn.length>=90?"FINE":"ESTRAI";
@@ -333,20 +351,25 @@ function estrai(){
 }
 function showEnd(){
   $("wtitle").textContent="TROMBOLA NATALIZIA";$("num").className="";$("nv").textContent="🎄";
-  $("cab").textContent="Numeri finiti! Buon Natale!";$("next").disabled=true;$("overlay").classList.add("on");armAuto();
+  $("cab").textContent="Numeri finiti! Buon Natale!";$("next").textContent="FINE";$("next").disabled=false;$("overlay").classList.add("on");armAuto();
 }
 function chiudi(){if(!busy){clearTimeout(autoT);$("overlay").classList.remove("on")}}
 
 $("go").onclick=estrai;
-$("next").onclick=()=>{if(busy)return;$("overlay").classList.remove("on");estrai()};
+$("next").onclick=()=>{if(busy)return;if(drawn.length>=90){askCf(true);return}$("overlay").classList.remove("on");estrai()}; /* a numeri finiti il pulsante FINE chiude la finestra */
 $("x").onclick=chiudi;
 $("overlay").addEventListener("click",e=>{if(e.target.id==="overlay")chiudi()});
 /* conferma reset con finestra interna (confirm() del browser può essere bloccato) */
-$("reset").onclick=()=>{if(!busy)$("cf").classList.add("on")};
-$("cfNo").onclick=()=>$("cf").classList.remove("on");
-$("cfSi").onclick=()=>{drawn=[];save();paint();ribbon.style.transition="none";ribbon.style.transform="translateX(0)";idleRibbon();clearTimeout(autoT);$("overlay").classList.remove("on");$("cf").classList.remove("on")};
+let cfFine=false; /* true = domanda "nuova partita?" aperta dal pulsante FINE */
+function askCf(fine){cfFine=fine;clearTimeout(autoT);
+  $("cfTxt").textContent=fine?"Cominciare una nuova partita?":"Azzerare tutta la partita?";
+  $("cfNo").textContent=fine?"NO":"ANNULLA";$("cfSi").textContent=fine?"SÌ":"AZZERA";
+  $("cf").classList.add("on")}
+$("reset").onclick=()=>{if(!busy)askCf(false)};
+$("cfNo").onclick=()=>{$("cf").classList.remove("on");if(cfFine){cfFine=false;chiudi()}}; /* NO: chiude il popup e lascia il tabellone com'è */
+$("cfSi").onclick=()=>{drawn=[];save();paint();ribbon.style.transition="none";ribbon.style.transform="translateX(0)";idleRibbon();clearTimeout(autoT);$("overlay").classList.remove("on");$("cf").classList.remove("on");cfFine=false};
 document.addEventListener("keydown",e=>{
-  if($("cf").classList.contains("on")){if(e.code==="Escape")$("cf").classList.remove("on");return}
+  if($("cf").classList.contains("on")){if(e.code==="Escape")$("cfNo").onclick();return}
   if(e.code==="Space"||e.code==="Enter"){e.preventDefault();
     if($("overlay").classList.contains("on")){if(!$("next").disabled)$("next").click()}else estrai()}
   if(e.code==="Escape")chiudi();
