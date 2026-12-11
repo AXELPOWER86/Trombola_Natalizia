@@ -288,17 +288,19 @@ const ballEl=n=>{const b=document.createElement("div");b.className="ball k"+(n%3
 const shuffle=a=>{for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
 const remaining=excl=>{const l=[];for(let n=1;n<=90;n++)if(!drawn.includes(n)&&n!==excl)l.push(n);return l};
 /* striscia a riposo: solo le palline dei numeri non ancora estratti */
-function idleRibbon(){ribbon.style.transition="none";ribbon.style.transform="translateX(0)";ribbon.innerHTML="";shuffle(remaining(0)).forEach(n=>ribbon.appendChild(ballEl(n)))}
-function buildRibbon(final){
+let idleMode=false;
+function centerIdle(){const l=ribbon.lastElementChild;if(!l)return;const tot=l.offsetLeft+l.offsetWidth+parseFloat(getComputedStyle(l).marginRight);ribbon.style.transform="translateX("+((wrap.clientWidth-tot)/2)+"px)"}
+function idleRibbon(){idleMode=true;ribbon.style.transition="none";ribbon.style.transform="translateX(0)";ribbon.innerHTML="";shuffle(remaining(0)).forEach(n=>ribbon.appendChild(ballEl(n)));centerIdle()}
+function buildRibbon(final){idleMode=false;
   ribbon.style.transition="none";ribbon.style.transform="translateX(0)";ribbon.innerHTML="";
-  const FINAL_IDX=55, total=62;
+  const FINAL_IDX=55, total=FINAL_IDX+1+14;
   let pool=remaining(final);if(!pool.length)pool=[final];
   let seq=[];while(seq.length<total)seq=seq.concat(shuffle(pool.slice()));
   for(let i=0;i<total;i++)ribbon.appendChild(ballEl(i===FINAL_IDX?final:seq[i]));
   const first=ribbon.firstElementChild, st=getComputedStyle(first);
   ballW=first.offsetWidth+parseFloat(st.marginLeft)+parseFloat(st.marginRight);
   ribbon.offsetWidth; // reflow
-  return -(FINAL_IDX*ballW+ballW/2-wrap.offsetWidth/2);
+  const fb=ribbon.children[FINAL_IDX];return -(fb.offsetLeft+fb.offsetWidth/2-wrap.clientWidth/2);
 }
 
 function estrai(){
@@ -409,6 +411,7 @@ applyFx();
  wrapEl.addEventListener("pointerdown",e=>{sx=e.clientX});
  wrapEl.addEventListener("pointermove",e=>{if(sx!==null&&Math.abs(e.clientX-sx)>40){sx=null;estrai()}});
  ["pointerup","pointercancel","pointerleave"].forEach(ev=>wrapEl.addEventListener(ev,()=>{sx=null}));}
+window.addEventListener("resize",()=>{if(idleMode)centerIdle()}); 
 paint();idleRibbon();
 </script>
 </body>
