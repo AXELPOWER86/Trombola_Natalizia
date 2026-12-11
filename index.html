@@ -52,7 +52,8 @@ h1{padding:0 calc(clamp(26px,7vh,70px)*4 + 3vw);font-size:clamp(22px,5.4vh,64px)
 #bar{display:flex;align-items:center;gap:8px;padding:10px 14px;background:linear-gradient(90deg,rgba(59,10,102,.85),rgba(18,8,31,.55));border-bottom:1px solid var(--viola);font-size:clamp(11px,2vh,16px);color:var(--azzurro)}
 #bar i{width:12px;height:12px;border-radius:50%;display:inline-block}
 #bar i:nth-child(1){background:var(--rosso)}#bar i:nth-child(2){background:var(--oro)}#bar i:nth-child(3){background:var(--azzurro)}
-#bar span{margin-left:8px;flex:1}
+#bar span{margin-left:8px;flex:1;min-width:0}
+#wlogo{height:22px;height:clamp(18px,5.2cqw,30px);aspect-ratio:429/120;width:auto;flex:0 0 auto;pointer-events:none}
 #x{background:none;border:none;color:#fff;font-size:22px;cursor:pointer}
 #body{text-align:center;padding:2.5vh 3vw 3vh}
 #num{position:relative;display:inline-block;font-variant-numeric:tabular-nums;font-size:clamp(60px,min(22vh,36vw),200px);line-height:1;font-weight:bold;color:var(--oro);text-shadow:0 0 12px var(--oro),0 0 40px var(--rosso)}
@@ -99,7 +100,7 @@ h1{padding:0 calc(clamp(26px,7vh,70px)*4 + 3vw);font-size:clamp(22px,5.4vh,64px)
 <div id="overlay">
   <div id="win">
     <div id="wtxt" aria-hidden="true"><span>CHINHOT</span><span>CHINHOT</span><span>CHINHOT</span><span>CHINHOT</span><span>CHINHOT</span></div>
-    <div id="bar"><i></i><i></i><i></i><span id="wtitle"></span><button id="x" title="Chiudi">&times;</button></div>
+    <div id="bar"><i></i><i></i><i></i><span id="wtitle"></span><img id="wlogo" alt="ChinHot" src="images/chinhot.png"><button id="x" title="Chiudi">&times;</button></div>
     <div id="body">
       <div id="num" class="spin"><span id="nv">--</span></div>
       <div id="side"><div id="cab"></div>
